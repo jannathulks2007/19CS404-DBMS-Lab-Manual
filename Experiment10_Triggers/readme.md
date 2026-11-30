@@ -69,4 +69,83 @@ Output:
 
 ## 2. Write a trigger to prevent deletion of records from a sensitive table.
 **Steps:**
-- Write a **BEFORE DELETE** trigger on the `sensitive_data` table.
+    customer_name VARCHAR2(50),
+    amount NUMBER
+);
+INSERT INTO customer_orders (order_id, customer_name, amount)
+VALUES (1, 'Rifana', 1000);
+
+COMMIT;
+CREATE TABLE audit_log (
+    id NUMBER PRIMARY KEY,
+    update_count NUMBER
+);
+INSERT INTO audit_log (id, update_count)
+VALUES (1, 0);
+
+COMMIT;
+CREATE OR REPLACE TRIGGER count_customer_updates
+AFTER UPDATE ON customer_orders
+FOR EACH ROW
+BEGIN
+    UPDATE audit_log
+    SET update_count = update_count + 1
+    WHERE id = 1;
+END;
+/
+UPDATE customer_orders
+SET amount = 1500
+WHERE order_id = 1;
+
+COMMIT;
+SELECT * FROM audit_log;
+UPDATE customer_orders
+SET amount = 2000
+WHERE order_id = 1;
+
+COMMIT;
+SELECT * FROM audit_log;
+```
+Output:
+
+
+---
+
+## 5. Write a trigger that checks a condition before allowing insertion into a table.
+**Steps:**
+- Write a **BEFORE INSERT** trigger on the `employees` table to check if the inserted salary meets a specific condition (e.g., salary must be greater than 3000).
+- If the condition is not met, raise an error to prevent the insert.
+
+**Expected Output:**
+- If the inserted salary in the `employees` table is below the condition (e.g., salary < 3000), the insert operation is blocked, and an error message is raised, such as: `ERROR: Salary below minimum threshold.`
+Query:
+```
+  CREATE TABLE employees (
+    emp_id NUMBER PRIMARY KEY,
+    emp_name VARCHAR2(50),
+    salary NUMBER
+);
+CREATE OR REPLACE TRIGGER check_employee_salary
+BEFORE INSERT ON employees
+FOR EACH ROW
+BEGIN
+    IF :NEW.salary < 3000 THEN
+        RAISE_APPLICATION_ERROR(
+            -20002,
+            'Salary below minimum threshold.'
+        );
+    END IF;
+END;
+/
+INSERT INTO employees (emp_id, emp_name, salary)
+VALUES (101, 'Rifana', 5000);
+
+COMMIT;
+INSERT INTO employees (emp_id, emp_name, salary)
+VALUES (102, 'Test', 2000);
+```
+Output:
+<img width="614" height="229" alt="image" src="https://github.com/user-attachments/assets/154d1cb2-d4e0-47b5-b1fe-a859ed92e295" />
+
+## RESULT
+Thus, the PL/SQL trigger programs were written and executed successfully.
