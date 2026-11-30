@@ -69,6 +69,84 @@ Output:
 
 ## 2. Write a trigger to prevent deletion of records from a sensitive table.
 **Steps:**
+- Write a **BEFORE DELETE** trigger on the `sensitive_data` table.
+- Use `RAISE_APPLICATION_ERROR` to prevent deletion and issue a custom error message.
+
+**Expected Output:**
+- If an attempt is made to delete a record from `sensitive_data`, an error message is raised, e.g., `ERROR: Deletion not allowed on this table.`
+Query:
+```
+DROP TABLE sensitive_data CASCADE CONSTRAINTS;
+CREATE TABLE sensitive_data (
+    id NUMBER PRIMARY KEY,
+    data VARCHAR2(100)
+);
+INSERT INTO sensitive_data (id, data)
+VALUES (1, 'Confidential Data');
+FOR EACH ROW
+BEGIN
+    RAISE_APPLICATION_ERROR(
+        -20001,
+        'Deletion not allowed on this table.'
+    );
+END;
+/
+DELETE FROM sensitive_data
+WHERE id = 1;
+```
+---
+<img width="630" height="243" alt="image" src="https://github.com/user-attachments/assets/939028b3-7042-44b4-99c4-d289367f34f9" />
+
+## 3. Write a trigger to automatically update a `last_modified` timestamp.
+**Steps:**
+- Add a `last_modified` column to the `products` table.
+- Write a **BEFORE UPDATE** trigger on the `products` table to set the `last_modified` column to the current timestamp whenever an update occurs.
+
+**Expected Output:**
+- The `last_modified` column in the `products` table is updated automatically to the current date and time when any record is updated.
+Query:
+```
+CREATE TABLE products (
+    product_id NUMBER PRIMARY KEY,
+    product_name VARCHAR2(50),
+    price NUMBER
+);
+INSERT INTO products (product_id, product_name, price)
+VALUES (101, 'Laptop', 50000);
+
+COMMIT;
+ALTER TABLE products
+ADD last_modified TIMESTAMP;
+CREATE OR REPLACE TRIGGER update_last_modified
+BEFORE UPDATE ON products
+FOR EACH ROW
+BEGIN
+    :NEW.last_modified := SYSTIMESTAMP;
+END;
+/
+UPDATE products
+SET price = 55000
+WHERE product_id = 101;
+
+COMMIT;
+SELECT * FROM products;
+```
+Output:
+
+<img width="646" height="202" alt="image" src="https://github.com/user-attachments/assets/f6e2f42b-24c2-4cf5-bde3-3584b4f2c3eb" />
+
+---
+## 4. Write a trigger to keep track of the number of updates made to a table.
+**Steps:**
+- Create an `audit_log` table with a counter column.
+- Write an **AFTER UPDATE** trigger on the `customer_orders` table to increment the counter in the `audit_log` table every time a record is updated.
+
+**Expected Output:**
+- The `audit_log` table will maintain a count of how many updates have been made to the `customer_orders` table.
+Query:
+```
+CREATE TABLE customer_orders (
+    order_id NUMBER PRIMARY KEY,
     customer_name VARCHAR2(50),
     amount NUMBER
 );
@@ -110,7 +188,6 @@ Output:
 
 
 ---
-
 ## 5. Write a trigger that checks a condition before allowing insertion into a table.
 **Steps:**
 - Write a **BEFORE INSERT** trigger on the `employees` table to check if the inserted salary meets a specific condition (e.g., salary must be greater than 3000).
@@ -149,3 +226,4 @@ Output:
 
 ## RESULT
 Thus, the PL/SQL trigger programs were written and executed successfully.
+
