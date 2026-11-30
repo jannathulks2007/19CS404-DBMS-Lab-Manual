@@ -1,6 +1,6 @@
 # Experiment 7: PL/SQL – Variables, Control Structures and Loops
-NAME: LEKSHMEENDHRA S
-REG NO:212225040198
+NAME: Jannathul Shaban A
+REG NO:212225220043
 
 ## AIM
 To write and execute simple PL/SQL programs using variables, loops, and conditional statements.
